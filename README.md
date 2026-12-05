@@ -1,61 +1,89 @@
 # 🎬 CineMatch — Content-Based Movie Recommendation System
 
-CineMatch recommends movies similar to a movie selected by the user. It uses movie metadata rather than user ratings or collaborative filtering.
+CineMatch is a content-based movie recommendation system built with Python and Machine Learning. It recommends movies similar to a movie selected by the user by analysing movie metadata such as genres, plot descriptions, keywords, cast, and director.
 
-## Features
+The project uses **TF-IDF Vectorization** and **Cosine Similarity** to identify movies with similar content.
 
-- Search/select a movie from the included dataset
-- Content-based recommendations using TF-IDF and cosine similarity
-- Combines genres, overview, keywords, cast and director
+## ✨ Features
+
+- Recommendations based on movie content and metadata
+- Processes approximately 4,803 movies from the TMDB 5000 dataset
+- Combines genres, keywords, overview, cast, and director information
+- TF-IDF feature extraction using Scikit-learn
+- Cosine similarity for ranking similar movies
+- Interactive Streamlit web application
+- Adjustable minimum movie rating
 - Adjustable number of recommendations
-- Interactive Streamlit interface
-- Similarity scores for transparency
-- Unit tests for core recommendation behaviour
+- Movie details including rating, release year, genres, director, and overview
+- Similarity percentage for each recommendation
+- Model persistence using Joblib
 
-## Tech stack
+## 🛠️ Tech Stack
 
-Python · Pandas · Scikit-learn · TF-IDF · Cosine Similarity · Streamlit · Joblib
+| Technology | Purpose |
+|---|---|
+| Python | Core programming |
+| Pandas | Data processing |
+| NumPy | Numerical operations |
+| Scikit-learn | TF-IDF and cosine similarity |
+| Streamlit | Interactive web application |
+| Joblib | Saving and loading the trained model |
+| Git & GitHub | Version control |
 
-## Project structure
+## 📁 Project Structure
 
 ```text
-movie_recommendation_system/
+Movie-Recommendation-System-/
+│
 ├── app.py
+├── prepare_data.py
 ├── train.py
 ├── requirements.txt
+├── README.md
+│
 ├── data/
-│   └── movies.csv
+│   ├── tmdb_5000_movies.csv       # Download separately
+│   ├── tmdb_5000_credits.csv      # Download separately
+│   └── processed/
+│       └── processed_movies.csv  # Generated during preparation
+│
+├── models/
+│   └── content_model.joblib      # Generated during training
+│
 ├── src/
 │   ├── __init__.py
 │   └── recommender.py
-├── tests/
-│   └── test_recommender.py
-└── README.md
+│
+└── tests/
+    └── test_recommender.py
 ```
 
-## Run locally
+## 🚀 Getting Started
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/movie-recommendation-system.git
-cd movie-recommendation-system
+git clone https://github.com/coodingkiida/Movie-Recommendation-System-.git
+
+cd Movie-Recommendation-System-
 ```
 
-### 2. Create and activate a virtual environment
-
-Windows:
+### 2. Create a virtual environment
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
+python -m venv venv
 ```
 
-macOS/Linux:
+Activate it on Windows:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+venv\Scripts\activate
+```
+
+On macOS/Linux:
+
+```bash
+source venv/bin/activate
 ```
 
 ### 3. Install dependencies
@@ -64,88 +92,118 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Launch the application
+### 4. Download the dataset
+
+Download the **TMDB 5000 Movie Dataset** from Kaggle.
+
+You need these two files:
+
+- `tmdb_5000_movies.csv`
+- `tmdb_5000_credits.csv`
+
+Place both files inside the project's `data/` directory.
+
+### 5. Prepare the dataset
+
+Run:
+
+```bash
+python prepare_data.py
+```
+
+This script:
+- Loads the movies and credits datasets.
+- Extracts genres, keywords, cast, and director information.
+- Combines the datasets.
+- Handles missing overview information.
+- Creates a combined text feature called `tags`.
+- Saves the processed dataset to `data/processed/processed_movies.csv`.
+
+The processed dataset contains approximately 4,803 movies.
+
+### 6. Train the recommendation model
+
+Run:
+
+```bash
+python -c "from src.recommender import train_recommender; train_recommender()"
+```
+
+The training process:
+- Loads the processed movie dataset.
+- Converts movie metadata into TF-IDF vectors.
+- Calculates cosine similarity between movies.
+- Saves the trained model to `models/content_model.joblib`.
+
+### 7. Run the application
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit will open the app in your browser. Select a movie and click **Find similar movies**.
+Streamlit will open CineMatch in your browser.
 
-## How the algorithm works
+Select a movie, adjust your preferences, and discover similar movies!
 
-### 1. Metadata preparation
+## 🧠 How the Recommendation System Works
 
-For each movie, the system combines:
-- Genres
-- Plot overview
-- Keywords
-- Main cast
-- Director
+### 1. Data Preparation
 
-Some fields are repeated in the combined text to give them additional influence. This is a simple weighting technique.
+Movie information is extracted from the TMDB dataset. Genres, keywords, overview, cast, and director are combined into a single text feature called `tags`.
 
-### 2. TF-IDF
+### 2. TF-IDF Vectorization
 
-`TfidfVectorizer` transforms the combined text into numerical vectors. Terms that are informative for a movie receive more weight than terms that occur commonly across the dataset.
+TF-IDF (Term Frequency-Inverse Document Frequency) converts the text data into numerical vectors.
 
-### 3. Cosine similarity
+The project uses Scikit-learn's `TfidfVectorizer` with a maximum of 5,000 features.
 
-Cosine similarity compares the selected movie vector with all movie vectors:
+### 3. Cosine Similarity
 
-\[
-\text{similarity}(A,B)=\frac{A\cdot B}{\|A\|\|B\|}
-\]
+Cosine similarity measures how similar two movie vectors are.
 
-A larger score means the metadata vectors point in a more similar direction. It is not a probability that the user will like the movie.
+A higher similarity score indicates that the movies have more similar metadata.
 
-### 4. Ranking
+### 4. Recommendation Generation
 
-The selected movie is excluded, and the remaining movies are sorted by similarity score. The top N are returned.
+The system compares the selected movie against other movies, ranks them by similarity, and returns the top recommendations.
 
-## Train and save model artifacts (optional)
+The selected movie itself is excluded from the results.
 
-The Streamlit app fits the vectorizer when it starts. To separately save the fitted components:
+## 📊 Dataset
 
-```bash
-python train.py
-```
+This project uses the TMDB 5000 Movie Dataset.
 
-This creates `models/content_model.joblib`. The models directory is ignored by Git.
+The processed dataset contains approximately 4,803 movie records.
 
-## Run tests
+The original dataset files are not included in this repository. Users must download them separately and place them inside the `data/` directory.
 
-```bash
-python -m unittest discover -s tests -v
-```
+Please follow the dataset provider's terms and attribution requirements.
 
-## Dataset
+## ⚠️ Limitations
 
-The included `data/movies.csv` is a small, hand-curated demonstration dataset so the project runs immediately after installation. It is not the full TMDB 5000 dataset and should not be presented as such.
+- Recommendations depend on the quality and availability of movie metadata.
+- The system does not use user profiles or viewing history.
+- It does not implement collaborative filtering.
+- Similarity percentages represent text similarity, not the probability that a user will enjoy a movie.
+- Movie posters are not currently integrated.
 
-### Extend with a larger dataset
+## 🔮 Future Improvements
 
-You can replace the demonstration CSV with a larger dataset, provided it contains these columns:
+- Integrate movie posters using a movie metadata API.
+- Add fuzzy search for movie titles.
+- Implement collaborative filtering.
+- Build a hybrid recommendation system.
+- Improve recommendation quality through evaluation.
+- Deploy the application online.
 
-`title, year, genres, overview, keywords, cast, director`
+## 👨‍💻 Author
 
-For a portfolio-scale version, consider the TMDB 5000 Movies and Credits datasets from Kaggle. Check the dataset's current terms and attribution requirements before redistributing it. Parse the JSON-like fields in the source CSV into readable text before using them. Keep the column names above, then run the app again.
+**Omprakash Bidve**
 
-## Current limitations and future improvements
+Computer Science Graduate | Python | AI/ML | Generative AI
 
-- The demo dataset contains only 30 movies.
-- Recommendations depend on the quality of metadata.
-- No user profiles, ratings or collaborative filtering are used.
-- Similarity scores measure text similarity, not predicted user preference.
+GitHub: https://github.com/coodingkiida
 
-Possible improvements:
-- Use a larger, properly attributed movie dataset
-- Add movie posters and details through a movie metadata API
-- Add fuzzy title search
-- Tune feature weights and compare recommendation quality
-- Deploy the app to Streamlit Community Cloud
+---
 
-## Author
-
-**Omprakash Bidve**  
-Computer Science Graduate | Python · AI/ML · Generative AI
+⭐ If you find this project interesting, consider giving the repository a star!
